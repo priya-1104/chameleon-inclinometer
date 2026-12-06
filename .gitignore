@@ -1,0 +1,14 @@
+# Local editor and operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Optional local tooling and static-site deploy output
+node_modules/
+dist/
+.netlify/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
