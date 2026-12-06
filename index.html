@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10291f">
+  <meta name="description" content="Balance cargo, tune chromatic vines, and explore four jungle adventure levels.">
+  <meta name="color-scheme" content="dark">
+  <title>G1385: Chameleon Inclinometer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="G1385 home"><span class="brand-mark">G</span><span>G1385 <small>FIELD JOURNAL</small></span></a>
+      <div class="top-actions"><button type="button" id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫ <span>Sound on</span></button><button type="button" id="helpBtn" class="icon-btn">? <span>How to play</span></button></div>
+    </header>
+    <section class="game-wrap">
+      <div class="canvas-frame"><canvas id="game" role="img" aria-label="Chameleon Inclinometer game canvas"></canvas><div id="toast" class="toast" aria-live="polite"></div>
+        <div id="overlay" class="overlay"></div>
+      </div>
+      <aside class="side-panel">
+        <div class="panel-head"><div><div class="eyebrow">BALANCE INSTRUMENT</div><h2 id="levelTitle">Jungle Balance</h2></div><span id="levelBadge" class="badge">01 / 04</span></div>
+        <div class="balance-box"><div class="meter-label"><span>LOAD STABILITY</span><b id="stabilityText">STEADY</b></div><div class="meter"><i id="meterFill"></i><span class="safe-band"></span></div><div class="meter-scale"><span>TIP</span><span>SAFE ZONE</span><span>TIP</span></div></div>
+        <div class="angle-card"><div class="angle-gauge"><div class="gauge-track"></div><div id="needle" class="needle"></div><span class="gauge-center"></span></div><div><div class="eyebrow">INCLINOMETER</div><strong><span id="angleValue">0</span><small>°</small></strong><div class="muted">Path grade</div></div></div>
+        <div class="pigment-section"><div class="meter-label"><span>VINE PIGMENT</span><span class="muted">select / press 1–4</span></div><div id="pigments" class="pigments"></div><p id="pigmentHint" class="hint">Choose a pigment to wake its vine.</p></div>
+        <div class="objective"><div class="eyebrow">FIELD OBJECTIVE</div><p id="objectiveText">Balance the crate and follow the glowing vine to camp.</p><div class="progress-line"><span id="progressText">ROUTE 0%</span><span id="timerText">00:00</span></div><div class="progress"><i id="progressFill"></i></div></div>
+        <div class="load-row"><span class="crate-icon">▰</span><div><b id="loadText">Supply crate</b><small id="loadState">Awaiting safe passage</small></div><span id="loadCount" class="load-count">1</span></div>
+        <div class="side-buttons"><button id="pauseBtn" class="soft-btn">Ⅱ Pause</button><button id="restartBtn" class="soft-btn">↻ Restart</button></div>
+      </aside>
+      <div class="mobile-controls" role="group" aria-label="Touch movement controls"><div class="dpad"><button type="button" data-key="ArrowLeft" aria-label="Move left">←</button><button type="button" data-key="ArrowUp" aria-label="Adjust grade up">↑</button><button type="button" data-key="ArrowDown" aria-label="Adjust grade down">↓</button><button type="button" data-key="ArrowRight" aria-label="Move right">→</button></div><div class="action-pad"><button type="button" data-key="Space">HAUL</button><button type="button" data-pigment-cycle class="jump">PIGMENT</button></div></div>
+    </section>
+    <footer class="footer"><span>CHROMATIC CANOPY EXPEDITION</span><span><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd><kbd>↓</kbd> grade <kbd>1–4</kbd> pigments <kbd>R</kbd> restart <kbd>Esc</kbd> pause</span></footer>
+  </main>
+  <script src="game.js" defer></script>
+</body>
+</html>
