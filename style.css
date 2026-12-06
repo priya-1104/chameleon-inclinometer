@@ -32,3 +32,9 @@ canvas { touch-action: none; }
     transition-duration: .01ms !important;
   }
 }
+
+.mobile-controls { user-select: none; overscroll-behavior: contain; }
+.mobile-controls button { min-height: 44px; touch-action: none; }
+.dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 42px); }
+.action-pad button { min-width: 60px; min-height: 46px; }
+.mobile-controls button.pressed { border-color: var(--lime); color: var(--lime); background: #385533; }
