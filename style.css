@@ -38,3 +38,4 @@ canvas { touch-action: none; }
 .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 42px); }
 .action-pad button { min-width: 60px; min-height: 46px; }
 .mobile-controls button.pressed { border-color: var(--lime); color: var(--lime); background: #385533; }
+.pathway-status { color: var(--lime); margin: 5px 0 0; font: 9px 'DM Mono', monospace; }
