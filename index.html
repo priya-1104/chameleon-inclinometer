@@ -21,8 +21,8 @@
       </div>
       <aside class="side-panel">
         <div class="panel-head"><div><div class="eyebrow">BALANCE INSTRUMENT</div><h2 id="levelTitle">Jungle Balance</h2></div><span id="levelBadge" class="badge">01 / 04</span></div>
-        <div class="balance-box"><div class="meter-label"><span>LOAD STABILITY</span><b id="stabilityText">STEADY</b></div><div class="meter"><i id="meterFill"></i><span class="safe-band"></span></div><div class="meter-scale"><span>TIP</span><span>SAFE ZONE</span><span>TIP</span></div></div>
-        <div class="angle-card"><div class="angle-gauge"><div class="gauge-track"></div><div id="needle" class="needle"></div><span class="gauge-center"></span></div><div><div class="eyebrow">INCLINOMETER</div><strong><span id="angleValue">0</span><small>°</small></strong><div class="muted">Path grade</div></div></div>
+        <div class="balance-box"><div class="meter-label"><span>LOAD STABILITY</span><b id="stabilityText">STEADY</b></div><div id="balanceMeter" class="meter" role="meter" aria-label="Load balance" aria-valuemin="-80" aria-valuemax="80" aria-valuenow="0" aria-valuetext="steady, 0 degrees from route grade"><i id="meterFill"></i><span class="safe-band"></span></div><div class="meter-scale"><span>TIP</span><span>SAFE ZONE</span><span>TIP</span></div></div>
+        <div class="angle-card"><div id="angleGauge" class="angle-gauge" role="meter" aria-label="Inclinometer angle" aria-valuemin="-40" aria-valuemax="40" aria-valuenow="0"><div class="gauge-track"></div><div id="needle" class="needle"></div><span class="gauge-center"></span></div><div><div class="eyebrow">INCLINOMETER</div><strong><span id="angleValue">0</span><small>°</small></strong><div class="muted">Path grade</div></div></div>
         <div class="pigment-section"><div class="meter-label"><span>VINE PIGMENT</span><span class="muted">select / press 1–4</span></div><div id="pigments" class="pigments"></div><p id="pigmentHint" class="hint">Choose a pigment to wake its vine.</p></div>
         <div class="objective"><div class="eyebrow">FIELD OBJECTIVE</div><p id="objectiveText">Balance the crate and follow the glowing vine to camp.</p><div class="progress-line"><span id="progressText">ROUTE 0%</span><span id="timerText">00:00</span></div><div class="progress"><i id="progressFill"></i></div></div>
         <div class="load-row"><span class="crate-icon">▰</span><div><b id="loadText">Supply crate</b><small id="loadState">Awaiting safe passage</small></div><span id="loadCount" class="load-count">1</span></div>
@@ -39,6 +39,7 @@
   <script src="keyboard-controls.js" defer></script>
   <script src="touch-controls.js" defer></script>
   <script src="inclinometer.js" defer></script>
+  <script src="balance-meter.js" defer></script>
   <script src="game.js" defer></script>
 </body>
 </html>
