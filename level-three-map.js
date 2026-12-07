@@ -9,6 +9,7 @@
     goal: 'Enter the pigment sequence, then deliver both weighted loads.',
     sequence: [2, 1, 0],
     loads: ['Amber seed pod', 'Crystal sap vial'],
+    loadWeights: [.85, 1.35],
     path: [
       { x: 70, y: 440 },
       { x: 180, y: 360, c: 2, a: -26 },

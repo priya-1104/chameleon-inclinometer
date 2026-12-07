@@ -6,11 +6,12 @@
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   function create({ track, indicator, status, angleValue, needle, gauge }) {
-    function update({ angle = 0, targetAngle = 0, pressure = 0 } = {}) {
+    function update({ angle = 0, targetAngle = 0, pressure = 0, weight = 1 } = {}) {
       const offset = angle - targetAngle;
-      const balance = clamp(Math.abs(offset) / 38 + Math.max(0, pressure) * .17, 0, 1);
+      const weightedOffset = offset * Math.max(.25, weight);
+      const balance = clamp(Math.abs(weightedOffset) / 38 + Math.max(0, pressure) * .17, 0, 1);
       const state = balance < .29 ? 'steady' : balance < .58 ? 'caution' : 'critical';
-      const position = clamp(50 + offset / 38 * 40, 10, 90);
+      const position = clamp(50 + weightedOffset / 38 * 40, 10, 90);
 
       indicator.style.left = `${position}%`;
       status.textContent = state.toUpperCase();
