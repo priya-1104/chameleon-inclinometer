@@ -1,56 +1,471 @@
-<!doctype html>
+/<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10291f">
-  <meta name="description" content="Balance cargo, tune chromatic vines, and explore four jungle adventure levels.">
-  <meta name="color-scheme" content="dark">
-  <title>G1385: Chameleon Inclinometer</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geography Maze — Global Atlas Navigator</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="G1385 home"><span class="brand-mark">G</span><span>G1385 <small>FIELD JOURNAL</small></span></a>
-      <div class="top-actions"><button type="button" id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫ <span>Sound on</span></button><button type="button" id="helpBtn" class="icon-btn">? <span>How to play</span></button></div>
-    </header>
-    <section class="game-wrap">
-      <div class="canvas-frame"><canvas id="game" role="img" aria-label="Chameleon Inclinometer game canvas"></canvas><div id="toast" class="toast" aria-live="polite"></div>
-        <aside id="lessonCard" class="lesson-card" role="note" aria-live="polite" hidden><span id="lessonStep" class="eyebrow"></span><h3 id="lessonTitle"></h3><p id="lessonMessage"></p><button type="button" id="lessonAction" class="secondary-btn"></button></aside>
-        <div id="overlay" class="overlay"></div>
+  <div id="app" class="app-shell">
+    <!-- Top Game HUD -->
+    <header id="hud" class="hud hidden" aria-label="Game status bar">
+      <div class="hud-group hud-left">
+        <button id="btn-hud-levels" class="hud-chip hud-level-chip" type="button" title="Open Level Selection" aria-label="Open level selection">
+          <span class="chip-kicker-row">
+            <span class="chip-kicker" id="hud-region">EUROPE</span>
+            <span class="chip-level-action" aria-hidden="true">LEVELS</span>
+          </span>
+          <span class="chip-title" id="hud-level-title">1. European Crossroads</span>
+        </button>
+
+        <div class="hud-objective" id="hud-objective">
+          <span class="obj-badge" id="hud-stamps" title="Expedition Objective Progress">
+            <span class="dot dot-gold"></span>
+            <span id="hud-stamps-text">Progress 0/1</span>
+          </span>
+          <span class="obj-badge obj-target" id="hud-t1" title="Destination #1 Status">
+            <span class="dot dot-gold"></span>
+            <span id="hud-t1-text">1: ???</span>
+          </span>
+          <span class="obj-badge" id="hud-t2" title="Destination #2 Status">
+            <span class="dot dot-coral"></span>
+            <span id="hud-t2-text">2: ???</span>
+          </span>
+          <span class="obj-badge hidden" id="hud-key-badge" title="Travel Permit Status">
+            <span class="dot dot-cyan"></span>
+            <span id="hud-key-text">Permit Needed</span>
+          </span>
+        </div>
       </div>
-      <aside class="side-panel">
-        <div class="panel-head"><div><div class="eyebrow">BALANCE INSTRUMENT</div><h2 id="levelTitle">Jungle Balance</h2></div><span id="levelBadge" class="badge">01 / 04</span></div>
-        <div class="balance-box"><div class="meter-label"><span>LOAD STABILITY</span><b id="stabilityText">STEADY</b></div><div id="balanceMeter" class="meter" role="meter" aria-label="Load balance" aria-valuemin="-80" aria-valuemax="80" aria-valuenow="0" aria-valuetext="steady, 0 degrees from route grade"><i id="meterFill"></i><span class="safe-band"></span></div><div class="meter-scale"><span>TIP</span><span>SAFE ZONE</span><span>TIP</span></div></div>
-        <div class="angle-card"><div id="angleGauge" class="angle-gauge" role="meter" aria-label="Inclinometer angle" aria-valuemin="-40" aria-valuemax="40" aria-valuenow="0"><div class="gauge-track"></div><div id="needle" class="needle"></div><span class="gauge-center"></span></div><div><div class="eyebrow">INCLINOMETER</div><strong><span id="angleValue">0</span><small>°</small></strong><div class="muted">Path grade</div></div></div>
-        <div class="pigment-section"><div class="meter-label"><span>VINE PIGMENT</span><span class="muted">select / press 1–4</span></div><div id="pigments" class="pigments"></div><p id="pigmentHint" class="hint">Choose a pigment to wake its vine.</p><p id="pathwayStatus" class="pathway-status" aria-live="polite">Canopy pathway ready</p></div>
-        <div class="objective"><div class="eyebrow">FIELD OBJECTIVE</div><p id="objectiveText">Balance the crate and follow the glowing vine to camp.</p><div class="progress-line"><span id="progressText">ROUTE 0%</span><span id="timerText">00:00</span></div><div class="progress"><i id="progressFill"></i></div></div>
-        <div class="load-row"><span class="crate-icon">▰</span><div><b id="loadText">Supply crate</b><small id="loadState">Awaiting safe passage</small></div><span id="loadCount" class="load-count">1</span></div>
-        <div class="side-buttons"><button id="pauseBtn" class="soft-btn">Ⅱ Pause</button><button id="restartBtn" class="soft-btn">↻ Restart</button></div>
+
+      <div class="hud-group hud-center">
+        <div class="stat-pill" title="Current Expedition Score">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-pill" title="Highest score across all expeditions">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value" id="hud-best-score">0</span>
+        </div>
+        <div class="stat-pill fuel-pill" title="Remaining Travel Fuel">
+          <span class="stat-label">FUEL</span>
+          <div class="fuel-bar-wrap">
+            <div class="fuel-bar-fill" id="hud-fuel-bar"></div>
+          </div>
+          <span class="stat-value" id="hud-fuel-text">10/10</span>
+        </div>
+        <div class="stat-pill speed-pill" title="Current Vehicle Speed">
+          <span class="stat-label">SPEED</span>
+          <span class="stat-value" id="hud-speed">0 km/h</span>
+        </div>
+        <div class="stat-pill timer-pill" id="hud-timer-pill">
+          <span class="stat-label" id="hud-timer-label">BONUS</span>
+          <span class="stat-value" id="hud-timer" aria-live="off">00:00</span>
+          <span class="timer-track hidden" id="hud-timer-track" aria-hidden="true">
+            <span class="timer-fill" id="hud-timer-fill"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-hint" class="icon-btn" title="Show Optimal Next Route (-50 pts) [H]">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm2 14h-4v-1h4v1Zm1.31-2.55-.31.22V14h-6v-.33l-.31-.22A5 5 0 1 1 15.31 13.45ZM9 20a1 1 0 0 0 1 1h4a1 1 0 0 0 0-2h-4a1 1 0 0 0-1 1Z"/></svg>
+          <span class="btn-label">Hint</span>
+        </button>
+        <button id="btn-restart" class="icon-btn hud-action-btn" type="button" title="Restart Level [R]" aria-label="Restart level">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-4.9 6H5.08A7 7 0 1 0 12 5Z"/></svg>
+          <span class="hud-action-label">Restart</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Mute Sound FX [M]" aria-label="Sound effects" aria-pressed="true">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/></svg>
+        </button>
+        <button id="btn-help" class="icon-btn" title="Instructions & Legend [?]">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 17h-2v-2h2v2Zm2.07-7.75-.9.92A3.4 3.4 0 0 0 13 15h-2v-.5a4 4 0 0 1 1.17-2.83l1.24-1.26A2 2 0 0 0 14 9a2 2 0 0 0-4 0H8a4 4 0 0 1 8 0 3.18 3.18 0 0 1-.93 2.25Z"/></svg>
+        </button>
+        <button id="btn-pause" class="icon-btn icon-btn-accent hud-action-btn" type="button" title="Pause Menu [P / Esc]" aria-label="Pause game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14Zm8-14v14h4V5h-4Z"/></svg>
+          <span class="hud-action-label">Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive World Map Canvas Stage -->
+    <main id="map-stage" class="map-stage">
+      <canvas id="world-canvas" aria-label="Interactive World Map Maze"></canvas>
+
+      <aside id="mini-map-panel" class="mini-map-panel hidden" aria-label="Interactive world overview">
+        <div class="mini-map-header">
+          <div class="mini-map-heading">
+            <strong>WORLD OVERVIEW</strong>
+            <span id="mini-map-guidance" aria-live="polite">NEXT DESTINATION</span>
+          </div>
+          <button id="btn-mini-map-toggle" class="mini-map-toggle" type="button" aria-expanded="false">
+            Expand
+          </button>
+        </div>
+        <canvas id="mini-map-canvas" role="img" aria-label="World overview with player, destinations, obstacles, portals, and hazards"></canvas>
+        <div class="mini-map-legend" aria-label="Mini map legend">
+          <span><i class="mini-dot mini-player"></i>You</span>
+          <span><i class="mini-dot mini-destination"></i>Destination</span>
+          <span><i class="mini-dot mini-complete"></i>Complete</span>
+          <span><i class="mini-dot mini-obstacle"></i>Obstacle</span>
+          <span><i class="mini-dot mini-hazard"></i>Hazard</span>
+          <span><i class="mini-dot mini-portal"></i>Portal</span>
+        </div>
+        <p class="mini-map-hint">Expand, then click the overview to focus the main map.</p>
       </aside>
-      <div class="mobile-controls" role="group" aria-label="Touch movement controls"><div class="dpad"><button type="button" data-key="ArrowLeft" aria-label="Move left">←</button><button type="button" data-key="ArrowUp" aria-label="Adjust grade up">↑</button><button type="button" data-key="ArrowDown" aria-label="Adjust grade down">↓</button><button type="button" data-key="ArrowRight" aria-label="Move right">→</button></div><div class="action-pad"><button type="button" data-key="Space">HAUL</button><button type="button" data-pigment-cycle class="jump">PIGMENT</button></div></div>
-    </section>
-    <footer class="footer"><span>CHROMATIC CANOPY EXPEDITION</span><span><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd><kbd>↓</kbd> grade <kbd>1–4</kbd> pigments <kbd>R</kbd> restart <kbd>Esc</kbd> pause</span></footer>
-  </main>
-  <script src="canvas-renderer.js" defer></script>
-  <script src="menu-screen.js" defer></script>
-  <script src="level-select.js" defer></script>
-  <script src="player-controller.js" defer></script>
-  <script src="keyboard-controls.js" defer></script>
-  <script src="touch-controls.js" defer></script>
-  <script src="inclinometer.js" defer></script>
-  <script src="balance-meter.js" defer></script>
-  <script src="pigment-nodes.js" defer></script>
-  <script src="vine-network.js" defer></script>
-  <script src="level-one-map.js" defer></script>
-  <script src="level-one-tutorial.js" defer></script>
-  <script src="level-two-map.js" defer></script>
-  <script src="level-three-map.js" defer></script>
-  <script src="crumbling-tiles.js" defer></script>
-  <script src="camouflage-predators.js" defer></script>
-  <script src="pigment-sequence.js" defer></script>
-  <script src="cargo-balance.js" defer></script>
-  <script src="game.js" defer></script>
+
+      <!-- Country Navigation Clue Panel -->
+      <aside id="clue-panel" class="clue-panel hidden" aria-label="Country Navigation Clues">
+        <div class="clue-header">
+          <div class="clue-title-wrap">
+            <span class="clue-step" id="clue-step-label">SINGLE TARGET • 0/1</span>
+            <span class="clue-status-pill" id="clue-status-pill">LOCATE #1</span>
+          </div>
+          <button id="btn-clue-toggle" class="clue-toggle-btn" type="button" title="Collapse/Expand Clue Panel">−</button>
+        </div>
+
+        <div class="dual-progress-track">
+          <div class="dual-progress-fill" id="dual-progress-fill"></div>
+        </div>
+
+        <div id="clue-body" class="clue-body">
+          <div class="career-progress" aria-live="polite">
+            <span id="career-discoveries">Countries discovered: 0</span>
+            <span id="career-countries-run">Countries visited this level: 0</span>
+            <span id="career-collisions">Collisions this level: 0</span>
+            <span id="career-accuracy">Navigation accuracy: 100%</span>
+            <span id="career-portals">Portal warps: 0</span>
+            <span id="career-rewards">Rewards: 0 targets · 0 permits · 0 pickups</span>
+            <strong id="career-achievements">Achievements: 0/4</strong>
+          </div>
+
+          <section class="challenge-card" aria-label="Level challenge">
+            <div class="challenge-heading">
+              <span>LEVEL CHALLENGE</span>
+              <strong id="challenge-status" aria-live="polite">IN PROGRESS</strong>
+            </div>
+            <strong class="challenge-title" id="challenge-title"></strong>
+            <p class="challenge-description" id="challenge-description"></p>
+            <div class="challenge-progress-track" aria-hidden="true">
+              <span id="challenge-progress-fill"></span>
+            </div>
+            <p class="challenge-progress-text" id="challenge-progress-text"></p>
+          </section>
+
+          <!-- TARGET 1 CLUE CARD -->
+          <div class="target-card active" id="card-t1">
+            <div class="tc-head">
+              <span class="tc-num tc-num-1">1</span>
+              <strong class="tc-name" id="t1-country-name">Target #1: ???</strong>
+              <span class="tc-badge active" id="t1-badge">ACTIVE</span>
+            </div>
+            <div class="tc-meta">
+              <span><strong>Continent:</strong> <em id="t1-continent">Europe</em></span>
+              <span><strong>Landmark:</strong> <em id="t1-landmark">Eiffel Tower</em></span>
+            </div>
+            <p class="tc-line"><strong>Neighbors:</strong> <span id="t1-neighbors">Spain, Germany, Italy</span></p>
+            <p class="tc-line"><strong>Hint:</strong> <span id="t1-hint">Hexagonal western European nation.</span></p>
+          </div>
+
+          <!-- TARGET 2 CLUE CARD -->
+          <div class="target-card queued" id="card-t2">
+            <div class="tc-head">
+              <span class="tc-num tc-num-2">2</span>
+              <strong class="tc-name" id="t2-country-name">Target #2: ???</strong>
+              <span class="tc-badge queued" id="t2-badge">NEXT</span>
+            </div>
+            <div class="tc-meta">
+              <span><strong>Continent:</strong> <em id="t2-continent">Europe</em></span>
+              <span><strong>Landmark:</strong> <em id="t2-landmark">Acropolis</em></span>
+            </div>
+            <p class="tc-line"><strong>Neighbors:</strong> <span id="t2-neighbors">Turkey, Balkans</span></p>
+            <p class="tc-line"><strong>Hint:</strong> <span id="t2-hint">Balkan peninsula on the Aegean Sea.</span></p>
+          </div>
+
+          <div class="clue-telemetry">
+            <div class="tele-row">
+              <span class="tele-k">Driving In:</span>
+              <strong class="tele-v" id="nav-current-country">Portugal</strong>
+            </div>
+            <div class="tele-row">
+              <span class="tele-k">Guidance:</span>
+              <strong class="tele-v tele-guide" id="nav-guidance">To #1: NE • 640 km</strong>
+            </div>
+          </div>
+
+          <div class="clue-actions">
+            <button id="btn-guidance-toggle" class="clue-btn active" type="button" title="Toggle Compass Bearing Ring">Compass: On</button>
+            <button id="btn-reveal-country" class="clue-btn" type="button" title="Reveal Active Target Name (-50 pts)">Reveal (-50)</button>
+            <button id="btn-clue-route" class="clue-btn" type="button" title="Show Route Guidance [H]">Route [H]</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom-left Map Legend Pill (visible during gameplay) -->
+      <div id="map-legend" class="map-legend hidden">
+        <span class="leg-item"><i class="leg-line leg-road"></i>Road</span>
+        <span class="leg-item"><i class="leg-line leg-sea"></i>Sea Bridge</span>
+        <span class="leg-item"><i class="leg-dot leg-stamp"></i>Dest 1</span>
+        <span class="leg-item"><i class="leg-dot leg-goal"></i>Dest 2</span>
+        <span class="leg-item"><i class="leg-dot leg-portal"></i>Portal</span>
+        <span class="leg-item"><i class="leg-dot leg-key"></i>Permit</span>
+        <span class="leg-item"><i class="leg-dot leg-hazard"></i>Obstacle</span>
+      </div>
+
+      <!-- Interactive Portal Prompt -->
+      <button id="portal-prompt" class="portal-prompt hidden" type="button">SPACE: Warp Portal</button>
+
+      <!-- Bottom-right Zoom & View Controls -->
+      <div id="map-controls" class="map-controls hidden">
+        <button id="btn-cam-follow" class="zoom-btn zoom-fit" title="Toggle Vehicle Follow Cam [F]">Follow</button>
+        <button id="btn-zoom-in" class="zoom-btn" title="Zoom In (+)">+</button>
+        <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out (-)">−</button>
+        <button id="btn-zoom-fit" class="zoom-btn zoom-fit" title="Reset World View (0)">Fit</button>
+      </div>
+
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch driving controls">
+        <div class="touch-steering">
+          <button class="touch-drive-button touch-direction" type="button" data-drive-key="a" aria-label="Steer left">◀</button>
+          <button class="touch-drive-button touch-direction" type="button" data-drive-key="d" aria-label="Steer right">▶</button>
+        </div>
+        <div class="touch-pedals">
+          <button class="touch-drive-button touch-brake" type="button" data-drive-key="s" aria-label="Brake or reverse">BRAKE</button>
+          <button class="touch-drive-button touch-accelerate" type="button" data-drive-key="w" aria-label="Accelerate">GO</button>
+        </div>
+      </div>
+
+      <!-- Toast Notification Banner -->
+      <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- ================= OVERLAYS ================= -->
+
+      <!-- 1. START SCREEN -->
+      <section id="screen-start" class="overlay-backdrop" aria-labelledby="start-title">
+        <div class="panel start-panel">
+          <div class="compass-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+              <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>
+              <polygon points="32,8 37,28 32,24 27,28" fill="#f5c451"/>
+              <polygon points="32,56 37,36 32,40 27,36" fill="#5ce1e6"/>
+              <polygon points="8,32 28,27 24,32 28,37" fill="#9fb3c8"/>
+              <polygon points="56,32 36,27 40,32 36,37" fill="#9fb3c8"/>
+              <circle cx="32" cy="32" r="4" fill="#fff"/>
+            </svg>
+          </div>
+          <p class="eyebrow">GLOBAL ATLAS NAVIGATOR</p>
+          <h1 id="start-title" class="game-title">GEOGRAPHY MAZE</h1>
+          <p class="game-subtitle">
+            Chart routes across continents, highways, and sea lanes. Dodge storm closures, unlock border permits, and reach your destination before fuel runs dry.
+          </p>
+
+          <div class="start-stats" id="start-stats">
+            <div class="mini-stat">
+              <span class="mini-label">EXPEDITION STARS</span>
+              <span class="mini-val" id="start-total-stars">0 / 12</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">CAREER SCORE</span>
+              <span class="mini-val" id="start-total-score">0</span>
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button id="btn-play-now" class="btn btn-primary" type="button">
+              <span>Start Expedition</span>
+              <span class="btn-arrow">→</span>
+            </button>
+            <button id="btn-continue" class="btn btn-secondary hidden" type="button">Continue Expedition</button>
+            <div class="btn-row">
+              <button id="btn-open-levels" class="btn btn-secondary" type="button">Select Level</button>
+              <button id="btn-open-instructions" class="btn btn-secondary" type="button">How to Play</button>
+            </div>
+            <button id="btn-countdown-toggle" class="btn btn-secondary" type="button" aria-pressed="false">
+              Countdown timer: Off
+            </button>
+            <button id="btn-reset-progress" class="btn btn-ghost" type="button">Reset Game Progress</button>
+          </div>
+          <details class="audio-settings">
+            <summary>Audio Settings</summary>
+            <div class="audio-settings-content">
+              <div class="audio-setting">
+                <div class="audio-setting-heading">
+                  <span>Background music</span>
+                  <output data-audio-output="music">35%</output>
+                </div>
+                <input type="range" min="0" max="100" value="35" data-audio-volume="music" aria-label="Background music volume" />
+                <button class="audio-toggle" type="button" data-audio-toggle="music" aria-pressed="true">Music: On</button>
+              </div>
+              <div class="audio-setting">
+                <div class="audio-setting-heading">
+                  <span>Sound effects</span>
+                  <output data-audio-output="sfx">70%</output>
+                </div>
+                <input type="range" min="0" max="100" value="70" data-audio-volume="sfx" aria-label="Sound effects volume" />
+                <button class="audio-toggle" type="button" data-audio-toggle="sfx" aria-pressed="true">Sound FX: On</button>
+              </div>
+            </div>
+          </details>
+          <p class="timer-setting-hint">Optional timed mode: finish before the level clock reaches zero.</p>
+          <p class="controls-hint">Drive with <kbd>W A S D</kbd> / <kbd>Arrows</kbd> • Press <kbd>Space</kbd> at Portals</p>
+          <p class="touch-hint">On phones and tablets, use the on-screen steer, brake, and GO controls.</p>
+        </div>
+      </section>
+
+      <!-- 2. LEVEL SELECTION -->
+      <section id="screen-levels" class="overlay-backdrop hidden" aria-labelledby="levels-title">
+        <div class="panel levels-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">WORLD CAMPAIGN</p>
+              <h2 id="levels-title" class="panel-title">Select Expedition</h2>
+            </div>
+            <button id="btn-levels-back" class="close-btn" title="Back">✕</button>
+          </div>
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. INSTRUCTION PANEL -->
+      <section id="screen-instructions" class="overlay-backdrop hidden" aria-labelledby="inst-title">
+        <div class="panel inst-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">NAVIGATOR'S HANDBOOK</p>
+              <h2 id="inst-title" class="panel-title">How to Play</h2>
+            </div>
+            <button id="btn-inst-close" class="close-btn" title="Close">✕</button>
+          </div>
+
+          <div class="inst-grid">
+            <div class="inst-card">
+              <h3>1. Dual-Target Navigation</h3>
+              <p>
+                Reach each destination for points. Level 2's two targets are active together and can be completed in either order; Levels 3 and 4 require checkpoints in order. Discover new countries for extra points; incorrect routes and collisions cost points. Finish with fuel and within the bonus-time window for more rewards. Completing both targets without collisions earns a clean-run bonus. Completed levels unlock the next expedition; scores and achievements are saved in this browser.
+              </p>
+            </div>
+            <div class="inst-card">
+              <h3>2. Obstacles, Dynamic Hazards &amp; Portals</h3>
+              <p>
+                Avoid static <strong>Mountains, Barriers, Water &amp; Restrictions</strong> plus dynamic <strong>Moving Barriers, Storms, Rotating Arms, and Timed Roadblocks</strong>—hits slow or stun your craft! Press <kbd>Space</kbd> at <strong>Portals</strong>.
+              </p>
+            </div>
+            <div class="inst-card">
+              <h3>3. Racing Controls</h3>
+              <p>
+                <kbd>W</kbd> / <kbd>↑</kbd> Accelerate &bull; <kbd>S</kbd> / <kbd>↓</kbd> Brake / Reverse<br />
+                <kbd>A</kbd> / <kbd>←</kbd> Turn Left &bull; <kbd>D</kbd> / <kbd>→</kbd> Turn Right<br />
+                <kbd>Space</kbd> Portal Warp &bull; <kbd>F</kbd> Follow Cam &bull; <kbd>H</kbd> Route Hint<br />
+                <kbd>P</kbd> / <kbd>Esc</kbd> Pause &bull; <kbd>R</kbd> Restart &bull; <kbd>M</kbd> Sound FX<br />
+                Use the level chip to open Level Selection. Pause Menu includes Resume, Restart, Level Selection, and Main Menu. Restart asks before discarding the current run; Reset Game Progress on the start screen clears all saved progress after confirmation.<br />
+                Touchscreens: use the on-screen steer, brake, and GO controls. Open Audio Settings on the start or pause screen to adjust music and effect volumes or mute either independently. Progress saves automatically; use Continue Expedition to resume a saved run.
+              </p>
+            </div>
+            <div class="inst-card">
+              <h3>4. Map Legend</h3>
+              <div class="legend-detail">
+                <span><i class="leg-dot leg-stamp"></i> Candidate Hub (?)</span>
+                <span><i class="leg-dot leg-goal"></i> Verified / Final Goal</span>
+                <span><i class="leg-dot leg-portal"></i> Warp Portal (Space)</span>
+                <span><i class="leg-dot leg-key"></i> Border Permit (+100)</span>
+                <span><i class="leg-dot leg-fuel"></i> Fuel Reserve (+25%)</span>
+                <span><i class="leg-dot leg-hazard"></i> Wall / Obstacle</span>
+              </div>
+            </div>
+            <div class="inst-card">
+              <h3>5. Timed Runs &amp; Challenges</h3>
+              <p>
+                Enable the optional countdown before starting for a level-specific time limit. The clock pauses with the game and flashes when time is low; reaching zero ends the run. Each level also has an optional bonus challenge, such as a collision-free finish, a country-discovery sprint, or an ordered route. Challenge points and badges are saved.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button id="btn-inst-gotit" class="btn btn-primary">Ready to Navigate</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PAUSE MENU -->
+      <section id="screen-pause" class="overlay-backdrop hidden" aria-labelledby="pause-title">
+        <div class="panel pause-panel">
+          <p class="eyebrow">EXPEDITION PAUSED</p>
+          <h2 id="pause-title" class="panel-title">Take a Breather</h2>
+          <p class="pause-sub" id="pause-level-info">Level 1 — European Crossroads</p>
+          <p class="pause-sub" id="pause-timer-info"></p>
+          <div class="btn-stack">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume Expedition</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="btn-pause-levels" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btn-pause-inst" class="btn btn-secondary">How to Play</button>
+            <button id="btn-pause-sound" class="btn btn-secondary">Sound FX: On</button>
+            <button id="btn-pause-home" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+          <details class="audio-settings">
+            <summary>Audio Settings</summary>
+            <div class="audio-settings-content">
+              <div class="audio-setting">
+                <div class="audio-setting-heading">
+                  <span>Background music</span>
+                  <output data-audio-output="music">35%</output>
+                </div>
+                <input type="range" min="0" max="100" value="35" data-audio-volume="music" aria-label="Background music volume" />
+                <button class="audio-toggle" type="button" data-audio-toggle="music" aria-pressed="true">Music: On</button>
+              </div>
+              <div class="audio-setting">
+                <div class="audio-setting-heading">
+                  <span>Sound effects</span>
+                  <output data-audio-output="sfx">70%</output>
+                </div>
+                <input type="range" min="0" max="100" value="70" data-audio-volume="sfx" aria-label="Sound effects volume" />
+                <button class="audio-toggle" type="button" data-audio-toggle="sfx" aria-pressed="true">Sound FX: On</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 5. LEVEL RESULT (WIN / RUN ENDED) -->
+      <section id="screen-result" class="overlay-backdrop hidden" aria-labelledby="result-title">
+        <div class="panel result-panel">
+          <p class="eyebrow" id="result-eyebrow">EXPEDITION COMPLETE</p>
+          <h2 id="result-title" class="panel-title">Destination Reached!</h2>
+
+          <div class="stars-row" id="result-stars" aria-label="Star rating">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+          </div>
+
+          <p class="result-msg" id="result-msg"></p>
+
+          <div class="score-breakdown" id="result-breakdown">
+            <div class="bd-row"><span>Destinations, discoveries &amp; pickups</span><strong id="bd-navigation">+0</strong></div>
+            <div class="bd-row"><span>Expedition completion</span><strong id="bd-base">+500</strong></div>
+            <div class="bd-row"><span>Fuel Efficiency</span><strong id="bd-fuel">+300</strong></div>
+            <div class="bd-row"><span>Remaining-time bonus</span><strong id="bd-bonus">+0</strong></div>
+            <div class="bd-row"><span>Challenge reward</span><strong id="bd-challenge">+0</strong></div>
+            <div class="bd-row"><span>Accuracy &amp; clean dual-target bonus</span><strong id="bd-achievement">+0</strong></div>
+            <div class="bd-row bd-total"><span>Total Level Score</span><strong id="bd-total">1050</strong></div>
+          </div>
+
+          <div class="btn-stack">
+            <button id="btn-result-next" class="btn btn-primary">Next Expedition →</button>
+            <div class="btn-row">
+              <button id="btn-result-replay" class="btn btn-secondary">Replay</button>
+              <button id="btn-result-levels" class="btn btn-secondary">Level Select</button>
+            </div>
+            <button id="btn-result-home" class="btn btn-ghost">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="world-data.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
